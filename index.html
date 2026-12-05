@@ -96,6 +96,13 @@
                     </div>
                 </div>
 
+                <!-- Bảng giá đồng giá hiển thị rõ ràng -->
+                <div class="flex flex-wrap justify-center md:justify-start gap-1.5 mb-3 text-[11px] font-semibold">
+                    <span class="bg-pink-50 text-pink-700 px-2.5 py-1 rounded-full border border-pink-100">≤ 35: 200k</span>
+                    <span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full border border-blue-100">36 - 39: 270k</span>
+                    <span class="bg-gray-100 text-gray-800 px-2.5 py-1 rounded-full border border-gray-200">Nam (≥ 40): 380k</span>
+                </div>
+
                 <div class="text-sm mb-3.5 text-center md:text-left">
                     <p class="text-gray-500 text-xs"><i class="fas fa-map-marker-alt text-red-400 mr-1"></i>117 Phạm Ngũ Lão, Thủ Dầu Một, Bình Dương</p>
                 </div>
@@ -103,7 +110,7 @@
                 <div class="w-full max-w-sm flex flex-col gap-2">
                     <div class="flex gap-2 w-full">
                         <a href="https://zalo.me/0378155320" target="_blank" class="flex-1 bg-[#efefef] hover:bg-[#dbdbdb] text-gray-900 text-center font-semibold text-[13px] py-2 rounded-lg transition-colors">Nhắn Zalo</a>
-                        <a href="https://www.facebook.com/profile.php?id=61595679246797" target="_blank" class="flex-1 bg-[#efefef] hover:bg-[#dbdbdb] text-gray-900 text-center font-semibold text-[13px] py-2 rounded-lg transition-colors">Facebook Tiệm</a>
+                        <a href="https://www.facebook.com/profile.php?id=61596679843175" target="_blank" class="flex-1 bg-[#efefef] hover:bg-[#dbdbdb] text-gray-900 text-center font-semibold text-[13px] py-2 rounded-lg transition-colors">Facebook Tiệm</a>
                     </div>
                     <a href="https://tiemgiaycubd.github.io/album/" target="_blank" class="w-full bg-[#111111] hover:bg-gray-800 text-white font-semibold text-[13px] py-2.5 px-4 rounded-lg shadow-sm flex items-center justify-center gap-1.5 transition active:scale-[0.99]">
                         <span>Xem thêm giày tại Tiệm giày cũ Bình Dương</span>
@@ -114,7 +121,7 @@
         </div>
     </header>
 
-    <!-- Khu vực Lọc Size & Tab kiểu cũ -->
+    <!-- Khu vực Lọc Size & Tab -->
     <div class="bg-white border-b border-gray-100 py-3">
         <div class="max-w-4xl mx-auto px-3">
             
@@ -124,10 +131,10 @@
                     🔥 MỚI VỀ
                 </button>
                 <button onclick="switchTab('small')" id="tab-small" class="flex-1 py-2 px-1 text-[10px] sm:text-xs font-bold rounded-xl text-gray-500 hover:text-gray-800 transition-all text-center">
-                    SIZE KID / 33 ĐẾN 39
+                    SIZE KID / 33 - 39
                 </button>
                 <button onclick="switchTab('large')" id="tab-large" class="flex-1 py-2 px-1 text-[10px] sm:text-xs font-bold rounded-xl text-gray-500 hover:text-gray-800 transition-all text-center">
-                    SIZE 40 TRỞ LÊN
+                    NAM (SIZE 40+)
                 </button>
             </div>
 
@@ -181,7 +188,7 @@
                         <a href="https://zalo.me/0378155320" target="_blank" class="py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-100 font-semibold text-xs flex items-center justify-center gap-1.5 transition text-center">
                             <i class="fas fa-comment-dots text-sm"></i> Nhắn tin Zalo
                         </a>
-                        <a href="https://www.facebook.com/profile.php?id=61595679246797" target="_blank" class="py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-100 font-semibold text-xs flex items-center justify-center gap-1.5 transition text-center">
+                        <a href="https://www.facebook.com/profile.php?id=61596679843175" target="_blank" class="py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-100 font-semibold text-xs flex items-center justify-center gap-1.5 transition text-center">
                             <i class="fab fa-facebook-messenger text-sm"></i> Nhắn tin Facebook
                         </a>
                     </div>
@@ -224,6 +231,38 @@
         let allProducts = [];
         window.currentGenderTab = 'new'; // Mặc định mở web là MỚI VỀ
         window.currentFilter = 'all';        
+
+        // Hàm tính giá đồng giá tự động theo Size
+        window.calculateShoePrice = function(product) {
+            const rawSize = (product.size || '').toString().trim().toLowerCase();
+            const gender = (product.gender || product.category || '').toString().toLowerCase();
+
+            // Size Kid hoặc size từ 35.5 trở xuống -> 200k
+            if (rawSize.includes('kid')) {
+                return 200000;
+            }
+
+            // Trích xuất số size (ví dụ: "36.5", "35", "40")
+            const match = rawSize.match(/(\d+(\.\d+)?)/);
+            if (match) {
+                const sizeNum = parseFloat(match[1]);
+                if (sizeNum <= 35.5) {
+                    return 200000; // Size 35 trở xuống: 200k
+                } else if (sizeNum >= 36 && sizeNum <= 39.5) {
+                    return 270000; // Size 36, 37, 38, 39: 270k
+                } else if (sizeNum >= 40) {
+                    return 380000; // Nam / Size 40 trở lên: 380k
+                }
+            }
+
+            // Trường hợp đặc biệt nếu sản phẩm được đánh dấu là Nam nhưng không ghi rõ số size
+            if (gender.includes('nam') || gender.includes('men')) {
+                return 380000;
+            }
+
+            // Giá dự phòng nếu không nhận diện được size
+            return Number(product.price) || 270000;
+        };
 
         // Lắng nghe sự kiện cuộn trang để hiện nút Back to Top
         window.addEventListener('scroll', () => {
@@ -322,7 +361,13 @@
                 if (data.status === 'available' || !data.status || !data.isSold) {
                     const imgUrl = data.imageUrl || (data.images && data.images[0]) || '';
                     if(imgUrl && imgUrl.startsWith('http')) {
-                        allProducts.push({ id: docSnap.id, ...data, imageUrl: imgUrl });
+                        const finalPrice = window.calculateShoePrice(data);
+                        allProducts.push({ 
+                            id: docSnap.id, 
+                            ...data, 
+                            price: finalPrice,
+                            imageUrl: imgUrl 
+                        });
                     }
                 }
             });
@@ -381,6 +426,7 @@
                 
                 // Nhãn "NEW" ở góc nếu ở tab Mới Về
                 const newBadge = window.currentGenderTab === 'new' ? `<div class="absolute top-2 left-2 bg-black/75 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-full z-10">MỚI</div>` : '';
+                const displayPrice = window.calculateShoePrice(p);
 
                 div.innerHTML = `
                     <div class="w-full relative overflow-hidden bg-gray-50 flex-1 flex items-center justify-center">
@@ -389,7 +435,7 @@
                     </div>
                     <div class="p-2.5 sm:p-3 bg-white">
                         <div class="text-[11px] font-medium text-gray-500 mb-0.5">Size ${p.size || ''}</div>
-                        <div class="font-bold text-sm sm:text-[15px] text-gray-900">${(Number(p.price) || 0).toLocaleString('vi-VN')}đ</div>
+                        <div class="font-bold text-sm sm:text-[15px] text-gray-900">${displayPrice.toLocaleString('vi-VN')}đ</div>
                     </div>
                 `;
                 container.appendChild(div);
@@ -398,10 +444,12 @@
 
         let currentItem = null;
         window.openModal = function(item) {
-            currentItem = item;
+            const finalPrice = window.calculateShoePrice(item);
+            currentItem = { ...item, price: finalPrice };
+            
             document.getElementById('modalImg').src = window.getOptimizedImageUrl(item.imageUrl, 1000);
             document.getElementById('modalSize').innerText = item.size || '';
-            document.getElementById('modalPrice').innerText = (Number(item.price) || 0).toLocaleString('vi-VN') + 'đ';
+            document.getElementById('modalPrice').innerText = finalPrice.toLocaleString('vi-VN') + 'đ';
             
             let cmText = "~ Vừa vặn";
             let sNum = parseFloat(item.size);
@@ -415,7 +463,7 @@
                 else if(sNum >= 40 && sNum <= 41) cmText = "~ 25.5cm - 26cm";
                 else if(sNum >= 42 && sNum <= 43) cmText = "~ 26.5cm - 27.5cm";
                 else if(sNum >= 44) cmText = "~ 28cm+";
-            } else if((item.size || '').toLowerCase() === 'kid') {
+            } else if((item.size || '').toLowerCase().includes('kid')) {
                 cmText = "Size bé < 20cm";
             }
             document.getElementById('modalCmInfo').innerText = cmText;
@@ -438,20 +486,21 @@
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
             btn.disabled = true;
 
+            const finalPrice = window.calculateShoePrice(currentItem);
             const telegramBotToken = "8968912621:AAFKK2PQuPNqWLLer4_wkZf6PtY1ZzHV9RI";
             const chatId = "8511070091";
             
             const message = `🔥 YÊU CẦU TỪ WEB 🔥\n\n` +
                             `📞 SĐT: ${phone}\n` +
                             `👟 Size: ${currentItem.size || '---'}\n` +
-                            `💰 Giá: ${(Number(currentItem.price) || 0).toLocaleString('vi-VN')}đ\n` +
+                            `💰 Giá: ${finalPrice.toLocaleString('vi-VN')}đ\n` +
                             `🖼 Ảnh: ${currentItem.imageUrl}\n\n` +
                             `🔗 Nhắn Zalo: https://zalo.me/${phone}`;
 
             try {
                 await addDoc(collection(db, "orders"), {
                     size: currentItem.size || '',
-                    price: Number(currentItem.price) || 0,
+                    price: finalPrice,
                     imageUrl: currentItem.imageUrl,
                     customerName: "Khách web",
                     customerPhone: phone,
