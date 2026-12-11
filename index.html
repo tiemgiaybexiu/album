@@ -217,19 +217,25 @@
 
         // Dữ liệu mẫu dự phòng nếu Firebase Firestore chưa mở quyền đọc
         const fallbackProducts = [
-            { id: 'demo-1', size: '38', price: 250000, imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80', createdAt: Date.now() },
-            { id: 'demo-2', size: '38', price: 280000, imageUrl: 'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=600&q=80', createdAt: Date.now() - 1000 },
+            { id: 'demo-1', size: '38', price: 270000, imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80', createdAt: Date.now() },
+            { id: 'demo-2', size: '38', price: 270000, imageUrl: 'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=600&q=80', createdAt: Date.now() - 1000 },
             { id: 'demo-3', size: '41', price: 350000, imageUrl: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=600&q=80', createdAt: Date.now() - 2000 },
-            { id: 'demo-4', size: '37', price: 250000, imageUrl: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80', createdAt: Date.now() - 3000 },
+            { id: 'demo-4', size: '37', price: 270000, imageUrl: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80', createdAt: Date.now() - 3000 },
             { id: 'demo-5', size: '42', price: 350000, imageUrl: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=600&q=80', createdAt: Date.now() - 4000 },
-            { id: 'demo-6', size: '39', price: 250000, imageUrl: 'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=600&q=80', createdAt: Date.now() - 5000 }
+            { id: 'demo-6', size: '35', price: 200000, imageUrl: 'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=600&q=80', createdAt: Date.now() - 5000 }
         ];
 
-        // Hàm quy đổi giá hiển thị: Giày nam (size >= 40) đồng giá 350.000đ
+        // Hàm quy đổi giá hiển thị đồng giá theo từng phân khúc size
         window.getDisplayPrice = function(item) {
-            const sizeNum = parseFloat(item.size);
-            if (!isNaN(sizeNum) && sizeNum >= 40) {
-                return 350000;
+            const rawSize = (item.size || '').toString().trim().toLowerCase();
+            if (rawSize === 'kid') {
+                return 200000;
+            }
+            const sizeNum = parseFloat(rawSize);
+            if (!isNaN(sizeNum)) {
+                if (sizeNum <= 35.5) return 200000;      // KID, 33, 34, 35 -> 200k
+                if (sizeNum < 40) return 270000;         // 36, 36.5, 37, 38, 39 -> 270k
+                if (sizeNum >= 40) return 350000;        // 40, 41, 42, 43, 44, 45 -> 350k
             }
             return Number(item.price) || 0;
         };
